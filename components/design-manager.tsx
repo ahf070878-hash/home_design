@@ -3,22 +3,12 @@
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Download, FileImage, LoaderCircle, Save } from "lucide-react";
+import { Check, Download, Eye, EyeOff, FileImage, LoaderCircle, Pencil, Save, Trash2 } from "lucide-react";
 import styles from "./admin-console.module.css";
+import { DesignEditModal, type EditableDesign } from "./design-edit-modal";
 import { HomeDesignModal } from "./home-design-modal";
 
-type AdminDesign = {
-  id: string;
-  code: string;
-  name: string;
-  type: number;
-  style: string;
-  mainImageUrl: string;
-  mediaPackageName: string | null;
-  mediaPackageCaption: string | null;
-  galleryImageUrls: string[];
-  isActive: boolean;
-};
+type AdminDesign = EditableDesign;
 
 type MediaAsset = {
   fileName: string;
@@ -42,6 +32,8 @@ export function DesignManager() {
   const [packageFiles, setPackageFiles] = useState<File[]>([]);
   const [uploadingPackage, setUploadingPackage] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingDesign, setEditingDesign] = useState<AdminDesign | null>(null);
+  const [actionId, setActionId] = useState("");
   const [message, setMessage] = useState("Memuat produk dan Pustaka Aset…");
   const packageInputRef = useRef<HTMLInputElement>(null);
 
@@ -113,6 +105,47 @@ export function DesignManager() {
     setMessage(`Gambar ${design.code} tersimpan dan menjadi sumber katalog customer.`);
   }
 
+  async function togglePublish(design: AdminDesign) {
+    setActionId(design.id);
+    setMessage(design.isActive ? `Menarik publikasi ${design.code}…` : `Mempublikasikan ${design.code}…`);
+    const response = await fetch("/api/admin/designs", {
+      method: "PATCH",
+      headers: { "content-type": "application/json", ...(token ? { "x-settings-token": token } : {}) },
+      body: JSON.stringify({ id: design.id, isActive: !design.isActive }),
+    });
+    const payload = await response.json() as { design?: AdminDesign; error?: string };
+    if (!response.ok || !payload.design) {
+      setMessage(payload.error ?? "Status publikasi gagal diubah.");
+      setActionId("");
+      return;
+    }
+    setDesigns((current) => current.map((item) => item.id === design.id ? payload.design! : item));
+    setActionId("");
+    setMessage(`${design.code} ${payload.design.isActive ? "sudah dipublikasikan ke katalog customer" : "sudah ditarik dari katalog customer"}.`);
+  }
+
+  async function deleteDesign(design: AdminDesign) {
+    if (!window.confirm(`Hapus desain ${design.code} · ${design.name}?\n\nAset di Pustaka Aset tidak ikut dihapus.`)) return;
+    setActionId(design.id);
+    setMessage(`Menghapus ${design.code}…`);
+    const response = await fetch("/api/admin/designs", {
+      method: "DELETE",
+      headers: { "content-type": "application/json", ...(token ? { "x-settings-token": token } : {}) },
+      body: JSON.stringify({ id: design.id }),
+    });
+    const payload = await response.json() as { deletedId?: string; error?: string };
+    if (!response.ok || !payload.deletedId) {
+      setMessage(payload.error ?? "Desain gagal dihapus.");
+      setActionId("");
+      return;
+    }
+    setDesigns((current) => current.filter((item) => item.id !== design.id));
+    setSelected((current) => { const next = { ...current }; delete next[design.id]; return next; });
+    setPackageDesignId((current) => current === design.id ? designs.find((item) => item.id !== design.id)?.id ?? "" : current);
+    setActionId("");
+    setMessage(`${design.code} berhasil dihapus. Aset medianya tetap tersimpan di Pustaka Aset.`);
+  }
+
   async function uploadPackage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (packageFiles.length < 1 || packageFiles.length > 100) { setMessage("Pilih minimal 1 gambar; jumlah paket maksimal 100 gambar."); return; }
@@ -158,7 +191,9 @@ export function DesignManager() {
       <button className={styles.primaryButton} type="button" onClick={() => setModalOpen(true)}><FileImage size={17}/>Tambah desain rumah</button>
     </div>
 
-    {modalOpen && <HomeDesignModal designs={designs} token={token} onClose={() => setModalOpen(false)} onUploaded={loadData} onMessage={setMessage}/>} 
+    {modalOpen && <HomeDesignModal designs={designs} token={token} onClose={() => setModalOpen(false)} onUploaded={loadData} onMessage={setMessage}
+      onRenamed={(id, name) => setDesigns((current) => current.map((design) => design.id === id ? { ...design, name } : design))}/>}
+    {editingDesign && <DesignEditModal design={editingDesign} token={token} onClose={() => setEditingDesign(null)} onSaved={(updated) => { setDesigns((current) => current.map((item) => item.id === updated.id ? updated : item)); setEditingDesign(null); setMessage(`${updated.code} berhasil diperbarui.`); }}/>}
 
     {false && <form className={styles.packageUploader} onSubmit={uploadPackage}>
       <div className={styles.packageHeading}><div><h2>Upload paket produk &amp; desain</h2><p>Satu paket dapat berisi jumlah gambar dinamis (minimal 1). Gambar pertama menjadi cover katalog customer.</p></div><span>{packageFiles.length} gambar</span></div>
@@ -196,10 +231,17 @@ export function DesignManager() {
               {media.map((asset) => <option value={asset.url} key={asset.url}>{asset.displayName}</option>)}
             </select>
           </label>
-          <button className={changed ? styles.compactPrimaryButton : styles.compactButton} type="button" disabled={!changed || savingId === design.id} onClick={() => saveImage(design)}>
-            {savingId === design.id ? <LoaderCircle className={styles.spin} size={15}/> : changed ? <Save size={15}/> : <Check size={15}/>}
-            <span>{savingId === design.id ? "Menyimpan" : changed ? "Simpan" : "Tersimpan"}</span>
-          </button>
+          <div className={styles.productActions}>
+            <button className={changed ? styles.compactPrimaryButton : styles.compactButton} type="button" disabled={!changed || savingId === design.id || actionId === design.id} onClick={() => saveImage(design)}>
+              {savingId === design.id ? <LoaderCircle className={styles.spin} size={15}/> : changed ? <Save size={15}/> : <Check size={15}/>}
+              <span>{savingId === design.id ? "Menyimpan" : changed ? "Simpan gambar" : "Gambar tersimpan"}</span>
+            </button>
+            <button className={styles.compactButton} type="button" disabled={actionId === design.id} onClick={() => setEditingDesign(design)}><Pencil size={15}/><span>Edit</span></button>
+            <button className={design.isActive ? styles.compactButton : styles.compactPrimaryButton} type="button" disabled={actionId === design.id} onClick={() => togglePublish(design)}>
+              {actionId === design.id ? <LoaderCircle className={styles.spin} size={15}/> : design.isActive ? <EyeOff size={15}/> : <Eye size={15}/>}<span>{design.isActive ? "Tarik publikasi" : "Publikasikan"}</span>
+            </button>
+            <button className={styles.compactDangerButton} type="button" disabled={actionId === design.id} onClick={() => deleteDesign(design)}><Trash2 size={15}/><span>Hapus</span></button>
+          </div>
         </article>;
       })}
       </div>

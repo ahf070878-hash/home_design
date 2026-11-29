@@ -54,7 +54,7 @@ async function main() {
     await prisma.design.upsert({
       where: { code: design.id },
       update: {
-        name: design.name, type: design.type, style: design.style,
+        type: design.type, style: design.style,
         minLandWidthM: design.width, minLandLengthM: design.length,
         floors: design.floors, bedrooms: design.bedrooms, bathrooms: design.bathrooms,
         blueprintPrice: design.price, baseRab: design.baseRab,

@@ -39,6 +39,8 @@
 .button { border: 1px solid #cbdad0; background: #fff; color: #294c3b; }
 .primary { border-color: #24563f; background: #24563f; color: #fff; }
 .danger { color: #a33d3d !important; }
+.renameButton { justify-self: start; min-height: 48px; }
+.field .renameInput { font-size: 1rem; }
 .price { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .summary { display: grid; gap: 4px; margin-top: 12px; border-radius: 10px; padding: 13px; background: #eff7f1; color: #24563f; font-size: 13px; }
 .summary strong { font-size: 19px; }
