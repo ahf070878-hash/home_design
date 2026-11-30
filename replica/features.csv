@@ -1,0 +1,13 @@
+id,screen,feature,clone_status,wujud_implementation
+F01,S01,two-level catalog navigation,yes,utility bar plus search and type/style links
+F02,S01,large plan search,yes,search by product id name type style floors or bedrooms
+F03,S01,browse by architectural style,yes,original Wujud style cards and imagery
+F04,S01,trust/value strip,yes,land fit documents guest access and transparent fees
+F05,S02,plan result cards,yes,Indonesian type pricing footprint and room specifications
+F06,S02,land fit status,enhanced,exact width and length shortfall with adaptation path
+F07,S02,filter and sort,yes,query style recommended size and price ordering
+F08,S02,compare plans,yes,preserve existing maximum-three comparison state
+F09,S03,reference checkout model,no,preserve Wujud blueprint-only checkout invariant
+F10,all,reference brand assets,no,use only Wujud Rumah identity and original content
+F11,S01,customer sign-in and registration modal,yes,phone OTP handoff that preserves guest selections
+F12,S01,criteria search panel,yes,type area minimum maximum bedrooms and bathrooms
