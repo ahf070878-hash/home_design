@@ -12,24 +12,23 @@ import { DEFAULT_SITE_CONTENT, type SiteContent } from "@/lib/site-content";
 function AccountModal({ open, onClose }: { open:boolean; onClose:()=>void }) {
   const store=useMarketplaceStore();
   const [tab,setTab]=useState<"signin"|"signup">("signin");
-  const [name,setName]=useState(""); const [phone,setPhone]=useState("");
+  const [name,setName]=useState(""); const [email,setEmail]=useState("");
   useEffect(()=>{if(!open)return;const close=(event:KeyboardEvent)=>{if(event.key==="Escape")onClose()};document.addEventListener("keydown",close);return()=>document.removeEventListener("keydown",close)},[onClose,open]);
   if(!open)return null;
-  const submit=(event:FormEvent)=>{event.preventDefault();store.saveProfile({fullName:name||store.profile?.fullName||"Pelanggan Wujud",phone,buildLocation:store.city,verified:false});window.location.assign("/proses/8")};
+  const submit=(event:FormEvent)=>{event.preventDefault();store.saveProfile({fullName:name||store.profile?.fullName||"Pelanggan Wujud",email:email.trim().toLowerCase(),phone:store.profile?.phone??"",buildLocation:store.city,verified:false});window.location.assign("/proses/8")};
   return createPortal(<div className="account-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)onClose()}}>
     <section className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
       <button className="account-close" type="button" onClick={onClose} aria-label="Tutup"><X size={20}/></button>
       <Image className="account-logo" src="/assets/wujud-horizontal-transparent.png" alt="Wujud Rumah" width={720} height={185} unoptimized/>
-      <h2 id="account-title">Simpan perjalanan membangun Anda.</h2>
-      <p>Pilihan lahan dan desain tetap aman saat Anda melanjutkan di perangkat lain.</p>
+      <h2 className="sr-only" id="account-title">Akun Wujud Rumah</h2>
       <div className="account-tabs" role="tablist" aria-label="Akun pelanggan"><button type="button" role="tab" aria-selected={tab==="signin"} onClick={()=>setTab("signin")}>Masuk</button><button type="button" role="tab" aria-selected={tab==="signup"} onClick={()=>setTab("signup")}>Daftar</button></div>
       <form className="account-form" onSubmit={submit}>
         {tab==="signup"&&<div className="field"><label htmlFor="account-name">Nama lengkap</label><input id="account-name" required autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Nama Anda"/></div>}
-        <div className="field"><label htmlFor="account-phone">Nomor ponsel</label><input id="account-phone" required minLength={8} inputMode="tel" autoComplete="tel" value={phone} onChange={event=>setPhone(event.target.value)} placeholder="08xxxxxxxxxx"/></div>
+        <div className="field"><label htmlFor="account-email">Email</label><input id="account-email" required type="email" inputMode="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="nama@email.com"/></div>
         {tab==="signup"&&<label className="account-check"><input type="checkbox" defaultChecked/> Kirim inspirasi desain dan penawaran Wujud Rumah.</label>}
-        <button className="btn btn-primary account-submit" type="submit">{tab==="signin"?"Masuk dengan OTP":"Daftar dan verifikasi"}</button>
+        <button className="btn btn-primary account-submit" type="submit">{tab==="signin"?"Lanjutkan":"Buat akun"}</button>
       </form>
-      <small>Kode OTP diminta pada langkah berikutnya. Kami tidak membagikan nomor Anda.</small>
+      <small>File pembelian dikirim ke email ini dan tetap tersedia untuk diunduh.</small>
     </section>
   </div>, document.body);
 }

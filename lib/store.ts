@@ -9,7 +9,7 @@ export type MarketplaceStore = {
   landWidth: number; landLength: number; city: string; selectedDesignId: string;
   facade: string; layout: string; selectedMaterials: Record<string,string>;
   contractorId?: string; customAdaptation: boolean; compareIds: string[];
-  profile?: { fullName:string; phone:string; buildLocation:string; verified:boolean };
+  profile?: { fullName:string; email:string; phone:string; buildLocation:string; verified:boolean };
   paymentStatus: PaymentStatus; qrStatus: "active" | "redeemed" | "expired"; reissueCount: number;
   qrToken: string; demandLog: string[];
   setLand: (width:number,length:number,city:string)=>void; selectDesign:(id:string)=>void;

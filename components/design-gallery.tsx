@@ -54,7 +54,7 @@ export function DesignGallery({ compact=false }: { compact?:boolean }) {
       <div className="catalog-card-body">
         <div className="card-title-row"><div><p className="card-type">Type {d.type} · {d.style}</p><h3>{d.name}</h3></div><strong>{formatRupiah(d.price)}</strong></div>
         <dl className="plan-specs"><div><dt><BedDouble size={17}/>Kamar</dt><dd>{d.bedrooms}</dd></div><div><dt><Bath size={17}/>Mandi</dt><dd>{d.bathrooms}</dd></div><div><dt><Layers3 size={17}/>Lantai</dt><dd>{d.floors}</dd></div><div><dt><Ruler size={17}/>Ukuran</dt><dd>{d.width} × {d.length} m</dd></div></dl>
-        <div className="card-actions"><Link className="btn mini btn-primary" href="/proses/3" onClick={()=>store.selectDesign(d.id)}>{reason?"Pilih type terdekat":"Lihat desain"}</Link>{reason&&<Link className="btn mini btn-warm" href="/proses/3" onClick={()=>{store.selectDesign(d.id);store.setCustomAdaptation(true)}}>Adaptasi custom</Link>}<button className="btn mini compare-button" onClick={()=>store.toggleCompare(d.id)}>Bandingkan {store.compareIds.includes(d.id)?"✓":""}</button></div>
+        <div className="card-actions"><Link className="btn mini btn-primary" href={`/desain/${encodeURIComponent(d.id)}`}>{reason?"Lihat type terdekat":"Lihat detail"}</Link>{reason&&<Link className="btn mini btn-warm" href="/proses/3" onClick={()=>{store.selectDesign(d.id);store.setCustomAdaptation(true)}}>Adaptasi custom</Link>}<button className="btn mini compare-button" onClick={()=>store.toggleCompare(d.id)}>Bandingkan {store.compareIds.includes(d.id)?"✓":""}</button></div>
       </div>
     </article>})}</div>
   </>;
