@@ -12,21 +12,26 @@ export function AdminLoginForm() {
     setLoading(true);
     setError("");
     const form = new FormData(event.currentTarget);
-    const response = await fetch("/api/admin/auth/login", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
-    });
-    const payload = await response.json() as { error?: string };
-    if (!response.ok) {
+    try {
+      const response = await fetch("/api/admin/auth/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
+      });
+      const payload = await response.json() as { error?: string };
+      if (!response.ok) {
+        setLoading(false);
+        setError(payload.error ?? "Login admin gagal.");
+        return;
+      }
+      window.location.assign("/admin");
+    } catch {
       setLoading(false);
-      setError(payload.error ?? "Login admin gagal.");
-      return;
+      setError("Tidak dapat terhubung ke server admin. Periksa koneksi lalu coba lagi.");
     }
-    window.location.assign("/admin");
   }
 
-  return <form className={styles.form} onSubmit={submit}>
+  return <form className={styles.form} action="/api/admin/auth/login" method="post" onSubmit={submit}>
     <div className={styles.field}><label htmlFor="admin-email">Email</label><input id="admin-email" name="email" type="email" autoComplete="username" required/></div>
     <div className={styles.field}><label htmlFor="admin-password">Password</label><input id="admin-password" name="password" type="password" autoComplete="current-password" required/></div>
     <p className={styles.error} role="alert">{error}</p>

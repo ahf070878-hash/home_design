@@ -5,7 +5,10 @@ import { prisma } from "@/lib/prisma";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null) as { email?: unknown; password?: unknown } | null;
+  const isJson = request.headers.get("content-type")?.includes("application/json");
+  const body = isJson
+    ? await request.json().catch(() => null) as { email?: unknown; password?: unknown } | null
+    : Object.fromEntries(await request.formData()) as { email?: unknown; password?: unknown };
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
   if (!email || email.length > 254 || !password || password.length > 128) {
@@ -18,7 +21,10 @@ export async function POST(request: Request) {
   }
 
   const token = createAdminSessionToken({ sub: admin.id, email: admin.email, role: admin.role });
-  const response = NextResponse.json({ ok: true, displayName: admin.displayName, role: admin.role });
+  const wantsHtml = request.headers.get("accept")?.includes("text/html") && !isJson;
+  const response = wantsHtml
+    ? NextResponse.redirect(new URL("/admin", `${request.headers.get("x-forwarded-proto") || "https"}://${request.headers.get("x-forwarded-host") || new URL(request.url).host}`), 303)
+    : NextResponse.json({ ok: true, displayName: admin.displayName, role: admin.role });
   response.cookies.set(ADMIN_SESSION_COOKIE, token, {
     httpOnly: true,
     // Demo VPS can run behind plain HTTP; production defaults to Secure cookies.

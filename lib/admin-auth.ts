@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
-export const ADMIN_SESSION_COOKIE = "hunibangun_admin_session";
+// Firebase Hosting only forwards the reserved __session cookie to rewrites.
+export const ADMIN_SESSION_COOKIE = "__session";
 export const ADMIN_SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
 
 export type AdminSession = {
