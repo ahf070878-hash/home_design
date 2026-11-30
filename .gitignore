@@ -3,6 +3,7 @@ build/
 dist/
 .next/
 .next-admin/
+.next-stale-*/
 next-env.d.ts
 *.tsbuildinfo
 /generated/prisma/

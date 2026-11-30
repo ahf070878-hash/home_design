@@ -51,13 +51,18 @@
 .cardHeader p,.previewCard p { margin:0; color:var(--color-admin-muted); font-size:var(--text-sm); }
 .field { display:grid; gap:var(--space-xs); }
 .field label { color:var(--color-admin-text); font-size:var(--text-sm); font-weight:600; }
-.field input,.field select { width:100%; min-height:46px; padding:var(--space-sm); border:1px solid var(--color-admin-rule-strong); border-radius:var(--radius-md); outline:2px solid transparent; outline-offset:1px; background:var(--color-admin-field); color:var(--color-admin-text); font-family:var(--font-mono); font-size:var(--text-sm); transition:border-color var(--dur-short) var(--ease-out),background-color var(--dur-short) var(--ease-out); }
-.field input:hover,.field select:hover { border-color:var(--color-admin-muted); }
-.field input:focus-visible,.field select:focus-visible { outline-color:var(--color-admin-focus); border-color:var(--color-admin-accent); background:var(--color-admin-panel); }
-.field input:active,.field select:active { background:var(--color-admin-canvas); }
-.field input:disabled,.field select:disabled { opacity:.55; cursor:not-allowed; background:var(--color-admin-disabled); }
+.field input,.field select,.field textarea { width:100%; min-height:46px; padding:var(--space-sm); border:1px solid var(--color-admin-rule-strong); border-radius:var(--radius-md); outline:2px solid transparent; outline-offset:1px; background:var(--color-admin-field); color:var(--color-admin-text); font-family:var(--font-mono); font-size:var(--text-sm); transition:border-color var(--dur-short) var(--ease-out),background-color var(--dur-short) var(--ease-out); }
+.field textarea { min-height:92px; resize:vertical; line-height:1.55; }
+.field input:hover,.field select:hover,.field textarea:hover { border-color:var(--color-admin-muted); }
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible { outline-color:var(--color-admin-focus); border-color:var(--color-admin-accent); background:var(--color-admin-panel); }
+.field input:active,.field select:active,.field textarea:active { background:var(--color-admin-canvas); }
+.field input:disabled,.field select:disabled,.field textarea:disabled { opacity:.55; cursor:not-allowed; background:var(--color-admin-disabled); }
 .field small { min-height:1lh; color:var(--color-admin-muted); font-size:var(--text-xs); }
 .field code { font-family:var(--font-mono); }
+.contentEditorGroup { display:grid; gap:var(--space-md); padding-top:var(--space-lg); border-top:1px solid var(--color-admin-rule); }
+.contentEditorGroup > h3 { margin:0; color:var(--color-admin-text); font-size:var(--text-md); }
+.nestedEditor { display:grid; gap:var(--space-sm); padding:var(--space-md); border:1px solid var(--color-admin-rule); border-radius:var(--radius-md); background:var(--color-admin-canvas); }
+.nestedEditor > strong { color:var(--color-admin-accent); font:600 var(--text-xs)/1 var(--font-mono); text-transform:uppercase; letter-spacing:.06em; }
 .controlGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-md); }
 .rangeField { display:grid; gap:var(--space-xs); }
 .rangeField label { display:flex; align-items:center; justify-content:space-between; gap:var(--space-md); font-size:var(--text-sm); font-weight:600; }

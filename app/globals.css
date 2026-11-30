@@ -39,7 +39,7 @@ p { max-width: 65ch; }
 .catalog-nav { min-height:42px; display:flex; align-items:center; justify-content:center; gap:clamp(1rem,3vw,2.5rem); border-top:1px solid var(--color-rule); font-size:var(--text-sm); font-weight:600; }
 .catalog-nav a { display:inline-flex; align-items:center; gap:.25rem; min-height:42px; }
 .catalog-nav a:hover { color:var(--color-accent); }
-.account-overlay { position:fixed; inset:0; z-index:100; display:grid; place-items:start center; overflow-y:auto; padding:1rem; background:oklch(12% .025 250 / 72%); backdrop-filter:blur(4px); }
+.account-overlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; overflow-y:auto; padding:clamp(1rem,4vw,2rem); background:oklch(12% .025 250 / 72%); backdrop-filter:blur(4px); }
 .account-modal { position:relative; width:min(470px,100%); padding:clamp(1.5rem,4vw,2.35rem); border-radius:var(--radius-lg); background:white; color:var(--color-ink); box-shadow:0 30px 90px oklch(10% .03 250 / 38%); }
 .account-close { position:absolute; top:.9rem; right:.9rem; display:grid; place-items:center; width:40px; min-height:40px; border:0; border-radius:50%; background:var(--color-paper-2); color:var(--color-ink); }
 .account-logo { width:145px; height:auto; }
