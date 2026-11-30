@@ -4,6 +4,10 @@ import { ArrowRight, BadgeCheck, Bath, BedDouble, FileStack, MoveDiagonal2, Rule
 import { DesignGallery } from "@/components/design-gallery";
 import { Footer, SiteNav } from "@/components/site-shell";
 
+// The customer landing page changes with catalog releases. Rendering it per
+// request prevents an upstream CDN from retaining an obsolete static shell.
+export const dynamic = "force-dynamic";
+
 const styleLinks = [
   { name: "Tropis", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=82", copy: "Teduh, terbuka, dan cocok untuk iklim Indonesia." },
   { name: "Minimalis", image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=82", copy: "Ruang efisien dengan garis arsitektur yang bersih." },
