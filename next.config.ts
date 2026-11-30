@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       { source: "/_next/static/:path*", headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }] },
     ];
   },
+  experimental: { agentUpgrade: "security" },
 };
 
 export default nextConfig;
