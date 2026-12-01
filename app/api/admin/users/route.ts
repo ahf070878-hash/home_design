@@ -6,9 +6,18 @@ import { prisma } from "@/lib/prisma";
 export const runtime = "nodejs";
 
 const roles = new Set<AdminRole>(Object.values(AdminRole));
+const additiveRoles = ["OPERATIONS", "CUSTOMER_SERVICE"] as const;
 
 function isStrongPassword(value: string) {
   return value.length >= 12 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value) && /[^a-zA-Z\d]/.test(value);
+}
+
+async function ensureAdditiveRoles() {
+  // Cloud Run does not run Prisma migrations during a revision rollout. These are
+  // PostgreSQL enum additions only: idempotent and non-destructive for existing users.
+  for (const role of additiveRoles) {
+    await prisma.$executeRawUnsafe(`ALTER TYPE "AdminRole" ADD VALUE IF NOT EXISTS '${role}'`);
+  }
 }
 
 export async function POST(request: Request) {
@@ -27,6 +36,7 @@ export async function POST(request: Request) {
   if (!role) return NextResponse.json({ error: "Pilih peran internal yang valid." }, { status: 400 });
 
   try {
+    if (additiveRoles.includes(role as typeof additiveRoles[number])) await ensureAdditiveRoles();
     const user = await prisma.adminUser.create({ data: { displayName, email, passwordHash: hashAdminPassword(password), role }, select: { id: true, displayName: true, email: true, role: true } });
     return NextResponse.json({ user }, { status: 201 });
   } catch (error) {
