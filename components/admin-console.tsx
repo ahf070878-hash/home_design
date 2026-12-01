@@ -44,7 +44,13 @@ export async function AdminConsole({ children, activeSection = "settings" }: { c
         {canManageCatalog && <Link className={activeSection === "products" ? styles.activeItem : undefined} href="/products" aria-current={activeSection === "products" ? "page" : undefined}><House size={18}/>Produk &amp; desain</Link>}
         {canViewFinance && <Link className={activeSection === "finance" ? styles.activeItem : undefined} href="/finance" aria-current={activeSection === "finance" ? "page" : undefined}><BadgeDollarSign size={18}/>Keuangan</Link>}
         {canViewCustomers && <Link className={activeSection === "customers" ? styles.activeItem : undefined} href="/customers" aria-current={activeSection === "customers" ? "page" : undefined}><Users size={18}/>Data customer</Link>}
-        {isAdmin && <Link className={activeSection === "users" ? styles.activeItem : undefined} href="/users" aria-current={activeSection === "users" ? "page" : undefined}><Users size={18}/>Data user</Link>}
+        {isAdmin && <details className={styles.navGroup} open={activeSection === "users"}>
+          <summary className={activeSection === "users" ? styles.activeItem : undefined}><Users size={18}/><span>Data user</span><ChevronDown className={styles.navChevron} size={16}/></summary>
+          <div className={styles.subNavigation} aria-label="Submenu data user">
+            <Link href="/users"><Users size={15}/>Daftar user</Link>
+            <Link href="/users/roles"><LockKeyhole size={15}/>Matriks role</Link>
+          </div>
+        </details>}
       </nav>
       <div className={styles.security}><LockKeyhole size={17}/><div><strong>Permukaan terpisah</strong><small>Admin · port 3016</small></div></div>
     </aside>

@@ -37,9 +37,8 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
       <AdminKpi icon={<ShieldCheck size={18}/>} label="Aktif" value={active} note="Dapat masuk ke console"/>
       <AdminKpi icon={<LockKeyhole size={18}/>} label="Administrator" value={admins} note="Memiliki akses penuh"/>
     </section>
-    <AdminUserManager />
     <section className={adminStyles.dataPanel}>
-      <div className={adminStyles.panelHeading}><div><h2>Daftar user internal</h2><p>Akun ini digunakan untuk mengelola konten, keuangan, dan operasional.</p></div></div>
+      <div className={adminStyles.panelHeading}><div><h2>Daftar user internal</h2><p>Akun ini digunakan untuk mengelola konten, keuangan, dan operasional.</p></div><AdminUserManager /></div>
       <form className={adminStyles.filterBar} method="get"><label><span>Cari</span><input name="q" defaultValue={query} placeholder="Nama atau email"/></label><button className={adminStyles.primaryButton} type="submit">Terapkan filter</button>{query && <a className={adminStyles.secondaryButton} href="/users">Reset</a>}</form>
       <div className={adminStyles.tableWrap}><table className={adminStyles.dataTable}><thead><tr><th>User</th><th>Email</th><th>Peran</th><th>Status</th><th>Login terakhir</th><th>Dibuat</th></tr></thead><tbody>
         {users.length ? users.map((user) => <tr key={user.id}><td><strong>{user.displayName}</strong><small>{user.id.slice(0, 8)}</small></td><td>{user.email}</td><td>{roleLabels[user.role]}</td><td><AdminStatus label={user.isActive ? "Aktif" : "Nonaktif"} tone={user.isActive ? "success" : "danger"}/></td><td>{user.lastLoginAt ? formatAdminDate(user.lastLoginAt) : "Belum pernah"}</td><td>{formatAdminDate(user.createdAt)}</td></tr>) : <EmptyTableRow colSpan={6}>Tidak ada user internal yang cocok.</EmptyTableRow>}

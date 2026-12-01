@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { UserPlus } from "lucide-react";
+import { FormEvent, useRef, useState } from "react";
+import { X } from "lucide-react";
 import styles from "./admin-console.module.css";
 
 const roles = [
@@ -13,6 +13,7 @@ const roles = [
 ] as const;
 
 export function AdminUserManager() {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<string>("");
   const [isError, setIsError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -43,9 +44,11 @@ export function AdminUserManager() {
     }
   }
 
-  return <section className={styles.settingsGrid} aria-label="Tambah user internal">
-    <form className={styles.formCard} onSubmit={createUser}>
-      <div className={styles.cardHeader}><h2><UserPlus size={18}/>Tambah user internal</h2><p>Buat akun khusus staf. Akun customer tidak pernah dibuat dari halaman ini.</p></div>
+  return <>
+    <button className={styles.primaryButton} type="button" onClick={() => dialogRef.current?.showModal()}>Tambah user</button>
+    <dialog className={styles.modal} ref={dialogRef} onClose={() => setStatus("")}>
+      <form className={styles.modalCard} onSubmit={createUser}>
+        <div className={styles.modalHeader}><div><h2>Tambah user internal</h2><p>Buat akun khusus staf.</p></div><button className={styles.compactButton} type="button" aria-label="Tutup" onClick={() => dialogRef.current?.close()}><X size={16}/></button></div>
       <div className={styles.controlGrid}>
         <div className={styles.field}><label htmlFor="internal-name">Nama</label><input id="internal-name" name="displayName" required maxLength={100} autoComplete="name" placeholder="Nama staf"/></div>
         <div className={styles.field}><label htmlFor="internal-email">Email kantor</label><input id="internal-email" name="email" required type="email" maxLength={254} autoComplete="email" placeholder="nama@wujudrumah.com"/></div>
@@ -56,7 +59,7 @@ export function AdminUserManager() {
       </div>
       <div className={styles.actions}><button className={styles.primaryButton} type="submit" disabled={isSubmitting}>{isSubmitting ? "Membuat akun…" : "Buat akun internal"}</button></div>
       {status && <p className={`${styles.status} ${isError ? styles.error : styles.success}`} role="status">{status}</p>}
-    </form>
-    <aside className={styles.previewCard}><p className={styles.previewLabel}>Matriks akses</p><h3>Hak akses minimum</h3><p>Berikan peran paling sempit yang cukup untuk pekerjaan staf. Administrator hanya untuk pemilik atau pengelola sistem.</p><span>Pengaturan konektor dan manajemen user hanya untuk Administrator.</span></aside>
-  </section>;
+      </form>
+    </dialog>
+  </>;
 }
