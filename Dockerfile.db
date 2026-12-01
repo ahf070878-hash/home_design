@@ -11,5 +11,6 @@ RUN npm ci
 
 COPY prisma ./prisma
 COPY prisma7.config.ts ./
+COPY scripts/seed-customer-dummies.mjs ./scripts/seed-customer-dummies.mjs
 
 CMD ["npm", "run", "db:push"]
