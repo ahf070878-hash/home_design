@@ -3,7 +3,7 @@ import { ADMIN_SESSION_COOKIE, canAccessAdminPath, readAdminSessionToken } from 
 
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  const isAdminRoute = path === "/pengaturan" || path.startsWith("/pengaturan/") || path === "/media" || path.startsWith("/media/") || path === "/products" || path.startsWith("/products/") || path === "/finance" || path.startsWith("/finance/") || path === "/users" || path.startsWith("/users/") || path === "/admin" || path.startsWith("/admin/") || path.startsWith("/api/admin/");
+  const isAdminRoute = path === "/pengaturan" || path.startsWith("/pengaturan/") || path === "/media" || path.startsWith("/media/") || path === "/products" || path.startsWith("/products/") || path === "/finance" || path.startsWith("/finance/") || path === "/customers" || path.startsWith("/customers/") || path === "/users" || path.startsWith("/users/") || path === "/admin" || path.startsWith("/admin/") || path.startsWith("/api/admin/");
 
   if (process.env.APP_SURFACE === "admin") {
     const isLoginRoute = path === "/admin/login" || path === "/api/admin/auth/login";
