@@ -220,6 +220,7 @@
 .productToolbar { display:grid; grid-template-columns:minmax(260px,420px) minmax(0,1fr); align-items:end; gap:var(--space-lg); padding-bottom:var(--space-lg); border-bottom:1px solid var(--color-admin-rule); }
 .productToolbar .status { align-self:end; }
 .productToolbar > button { justify-self:start; }
+.productTableControls { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--space-sm); padding-top:var(--space-lg); }
 .packageUploader { display:grid; gap:var(--space-md); margin-top:var(--space-lg); padding:var(--space-lg); border:1px solid var(--color-admin-rule); border-radius:var(--radius-md); background:var(--color-admin-field); }
 .packageHeading { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-md); }
 .packageHeading h2 { margin:0 0 var(--space-2xs); color:var(--color-admin-text); font-size:var(--text-md); }

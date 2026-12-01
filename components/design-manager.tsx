@@ -28,7 +28,7 @@ export function DesignManager() {
   const [designs, setDesigns] = useState<AdminDesign[]>([]);
   const [media, setMedia] = useState<MediaAsset[]>([]);
   const [selected, setSelected] = useState<Record<string, string>>({});
-  const [token, setToken] = useState("");
+  const [token] = useState("");
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState("");
   const [importing, setImporting] = useState(false);
@@ -189,25 +189,21 @@ export function DesignManager() {
   }
 
   return <section className={styles.dataPanel} aria-busy={loading}>
-    <div className={styles.productToolbar}>
-      <div className={styles.field}>
-        <label htmlFor="product-token">Token admin produksi</label>
-        <input id="product-token" type="password" value={token} onChange={(event) => setToken(event.target.value)} autoComplete="off" placeholder="Kosongkan untuk pengembangan lokal"/>
-      </div>
-      <p className={styles.status} role="status">{message}</p>
-      {externalImageCount > 0 && <button className={styles.primaryButton} type="button" disabled={importing} onClick={importCustomerImages}>
-        {importing ? <LoaderCircle className={styles.spin} size={17}/> : <Download size={17}/>}
-        {importing ? "Mengimpor…" : `Impor ${externalImageCount} gambar customer`}
-      </button>}
-      <button className={styles.primaryButton} type="button" onClick={() => setModalOpen(true)}><FileImage size={17}/>Tambah desain rumah</button>
-    </div>
-
     {!loading && <section className={styles.productSummary} aria-label="Ringkasan produk dan desain">
       <div><FileImage size={18}/><span>Total produk</span><strong>{designs.length}</strong></div>
       <div><Eye size={18}/><span>Dipublikasikan</span><strong>{publishedCount}</strong></div>
       <div><EyeOff size={18}/><span>Belum dipublikasikan</span><strong>{unpublishedCount}</strong></div>
       <div><FileImage size={18}/><span>Total gambar paket</span><strong>{galleryImageCount}</strong></div>
     </section>}
+
+    <div className={styles.productTableControls}>
+      <p className={styles.visuallyHidden} role="status">{message}</p>
+      {externalImageCount > 0 && <button className={styles.secondaryButton} type="button" disabled={importing} onClick={importCustomerImages}>
+        {importing ? <LoaderCircle className={styles.spin} size={17}/> : <Download size={17}/>}
+        {importing ? "Mengimpor…" : `Impor ${externalImageCount} gambar customer`}
+      </button>}
+      <button className={styles.primaryButton} type="button" onClick={() => setModalOpen(true)}><FileImage size={17}/>Tambah desain rumah</button>
+    </div>
 
     {modalOpen && <HomeDesignModal designs={designs} token={token} onClose={() => setModalOpen(false)} onUploaded={loadData} onMessage={setMessage}
       onRenamed={(id, name) => setDesigns((current) => current.map((design) => design.id === id ? { ...design, name } : design))}/>}
