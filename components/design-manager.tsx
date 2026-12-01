@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Check, Download, Eye, EyeOff, FileImage, LoaderCircle, Pencil, Save, Trash2 } from "lucide-react";
 import styles from "./admin-console.module.css";
 import { DesignEditModal, type EditableDesign } from "./design-edit-modal";
+import { DesignCustomerPreview } from "./design-customer-preview";
 import { HomeDesignModal } from "./home-design-modal";
 
 type AdminDesign = EditableDesign;
@@ -39,6 +40,7 @@ export function DesignManager() {
   const [uploadingPackage, setUploadingPackage] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingDesign, setEditingDesign] = useState<AdminDesign | null>(null);
+  const [previewDesign, setPreviewDesign] = useState<AdminDesign | null>(null);
   const [actionId, setActionId] = useState("");
   const [message, setMessage] = useState("Memuat produk dan Pustaka Aset…");
   const packageInputRef = useRef<HTMLInputElement>(null);
@@ -210,6 +212,7 @@ export function DesignManager() {
     {modalOpen && <HomeDesignModal designs={designs} token={token} onClose={() => setModalOpen(false)} onUploaded={loadData} onMessage={setMessage}
       onRenamed={(id, name) => setDesigns((current) => current.map((design) => design.id === id ? { ...design, name } : design))}/>}
     {editingDesign && <DesignEditModal design={editingDesign} token={token} onClose={() => setEditingDesign(null)} onSaved={(updated) => { setDesigns((current) => current.map((item) => item.id === updated.id ? updated : item)); setEditingDesign(null); setMessage(`${updated.code} berhasil diperbarui.`); }}/>}
+    {previewDesign && <DesignCustomerPreview design={previewDesign} onClose={() => setPreviewDesign(null)}/>}
 
     {false && <form className={styles.packageUploader} onSubmit={uploadPackage}>
       <div className={styles.packageHeading}><div><h2>Upload paket produk &amp; desain</h2><p>Satu paket dapat berisi jumlah gambar dinamis (minimal 1). Gambar pertama menjadi cover katalog customer.</p></div><span>{packageFiles.length} gambar</span></div>
@@ -255,6 +258,7 @@ export function DesignManager() {
               <span>{savingId === design.id ? "Menyimpan" : changed ? "Simpan gambar" : "Gambar tersimpan"}</span>
             </button>
             <button className={styles.compactButton} type="button" disabled={actionId === design.id} onClick={() => setEditingDesign(design)}><Pencil size={15}/><span>Edit</span></button>
+            <button className={styles.compactButton} type="button" onClick={() => setPreviewDesign(design)}><Eye size={15}/><span>Lihat</span></button>
             <button className={design.isActive ? styles.compactButton : styles.compactPrimaryButton} type="button" disabled={actionId === design.id} onClick={() => togglePublish(design)}>
               {actionId === design.id ? <LoaderCircle className={styles.spin} size={15}/> : design.isActive ? <EyeOff size={15}/> : <Eye size={15}/>}<span>{design.isActive ? "Tarik publikasi" : "Publikasikan"}</span>
             </button>
