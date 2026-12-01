@@ -15,7 +15,13 @@ type MediaAsset = {
   displayName: string;
   url: string;
   kind: "image" | "video";
+  uploadedAt: string;
+  uploadedBy: string;
 };
+
+function formatAuditTime(value: string) {
+  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
 
 export function DesignManager() {
   const [designs, setDesigns] = useState<AdminDesign[]>([]);
@@ -226,6 +232,7 @@ export function DesignManager() {
       {designs.map((design) => {
         const selectedUrl = selected[design.id] ?? design.mainImageUrl;
         const changed = selectedUrl !== design.mainImageUrl;
+        const packageAsset = mediaByUrl.get(design.galleryImageUrls[0] ?? design.mainImageUrl);
         return <article className={styles.productRow} key={design.id}>
           <div className={styles.productThumbnail}><img src={selectedUrl} alt={`Eksterior ${design.name}`}/></div>
           <div className={styles.productIdentity}>
@@ -233,6 +240,7 @@ export function DesignManager() {
             <strong>{design.name}</strong>
             <small>{design.style} · {design.isActive ? "Aktif di katalog" : "Tidak aktif"}</small>
             <small>{design.mediaPackageName ? `${design.mediaPackageName} · ${design.galleryImageUrls.length} gambar` : "Belum ada paket arsitektur"}</small>
+            <small>{packageAsset ? `Paket diunggah ${formatAuditTime(packageAsset.uploadedAt)} oleh ${packageAsset.uploadedBy}` : `Produk dibuat ${formatAuditTime(design.createdAt)} oleh Sistem / migrasi`}</small>
           </div>
           <label className={styles.productMediaField}>
             <span>Gambar dari Pustaka Aset</span>

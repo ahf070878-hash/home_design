@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
 import { NextResponse } from "next/server";
-import { isAdminMutationAuthorized } from "@/lib/admin-auth";
+import { isAdminMutationAuthorized, readAdminSessionFromRequest } from "@/lib/admin-auth";
 import { deleteMediaAsset, MEDIA_AUDIENCES, writeMediaAsset, type MediaAudience } from "@/lib/media-storage";
 import { prisma } from "@/lib/prisma";
 
@@ -47,12 +47,13 @@ export async function POST(request: Request) {
 
   const writtenFiles: string[] = [];
   const galleryImageUrls: string[] = [];
+  const uploadedBy = readAdminSessionFromRequest(request)?.email ?? "Admin Console";
 
   try {
     for (const [index, file] of files.entries()) {
       const extension = ALLOWED_TYPES.get(file.type) ?? extname(file.name).toLowerCase();
       const fileName = `${Date.now()}-${randomUUID().slice(0, 8)}-${safeStem(design.code)}-${safeStem(packageName)}-${index + 1}${extension}`;
-      const url = await writeMediaAsset(fileName, Buffer.from(await file.arrayBuffer()), file.type, `${packageName} · ${index + 1}/${files.length}`, audience);
+      const url = await writeMediaAsset(fileName, Buffer.from(await file.arrayBuffer()), file.type, `${packageName} · ${index + 1}/${files.length}`, audience, uploadedBy);
       writtenFiles.push(fileName);
       galleryImageUrls.push(url);
     }

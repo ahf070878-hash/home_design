@@ -12,12 +12,18 @@ type MediaAsset = {
   kind: "image" | "video";
   size: number;
   modifiedAt: string;
+  uploadedAt: string;
+  uploadedBy: string;
   audience: "ALL" | "GUEST" | "AUTHENTICATED" | "HIDDEN";
 };
 
 function formatSize(bytes: number) {
   if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function formatUploadTime(value: string) {
+  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
 export function MediaLibrary() {
@@ -152,7 +158,7 @@ export function MediaLibrary() {
             {editingFileName === asset.fileName ? <><input aria-label={`Nama tampilan ${asset.fileName}`} autoFocus maxLength={120} value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => {
               if (event.key === "Enter") void saveEdit(asset);
               if (event.key === "Escape") cancelEditing();
-            }}/><select aria-label="Visibilitas customer" value={draftAudience} onChange={(event) => setDraftAudience(event.target.value as MediaAsset["audience"])}><option value="ALL">Semua customer</option><option value="GUEST">Customer tanpa login</option><option value="AUTHENTICATED">Customer sudah login</option><option value="HIDDEN">Sembunyikan dari customer</option></select></> : <><strong title={asset.displayName}>{asset.displayName}</strong><small>Visibilitas: {asset.audience === "ALL" ? "Semua customer" : asset.audience === "GUEST" ? "Tanpa login" : asset.audience === "AUTHENTICATED" ? "Sudah login" : "Tersembunyi"}</small></>}
+            }}/><select aria-label="Visibilitas customer" value={draftAudience} onChange={(event) => setDraftAudience(event.target.value as MediaAsset["audience"])}><option value="ALL">Semua customer</option><option value="GUEST">Customer tanpa login</option><option value="AUTHENTICATED">Customer sudah login</option><option value="HIDDEN">Sembunyikan dari customer</option></select></> : <><strong title={asset.displayName}>{asset.displayName}</strong><small>Diunggah {formatUploadTime(asset.uploadedAt)} oleh {asset.uploadedBy}</small><small>Visibilitas: {asset.audience === "ALL" ? "Semua customer" : asset.audience === "GUEST" ? "Tanpa login" : asset.audience === "AUTHENTICATED" ? "Sudah login" : "Tersembunyi"}</small></>}
             <code title={asset.url}>{asset.url}</code>
           </div>
           <div className={styles.mediaActions}>

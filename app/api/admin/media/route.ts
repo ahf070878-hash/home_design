@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
 import { NextResponse } from "next/server";
-import { isAdminMutationAuthorized } from "@/lib/admin-auth";
+import { isAdminMutationAuthorized, readAdminSessionFromRequest } from "@/lib/admin-auth";
 import { deleteMediaAsset, isSafeMediaFileName, listMediaAssets, mediaUrl, MEDIA_AUDIENCES, updateMediaAudience, updateMediaDisplayName, writeMediaAsset, type MediaAudience } from "@/lib/media-storage";
 import { prisma } from "@/lib/prisma";
 
@@ -48,8 +48,10 @@ export async function POST(request: Request) {
 
   const fileName = `${Date.now()}-${randomUUID().slice(0, 8)}-${safeStem(file.name)}${mediaType.extension}`;
   const audience = normalizeAudience(formData?.get("audience"));
-  const url = await writeMediaAsset(fileName, Buffer.from(await file.arrayBuffer()), file.type, file.name, audience);
-  return NextResponse.json({ asset: { fileName, displayName: file.name, url, kind: mediaType.kind, size: file.size, modifiedAt: new Date().toISOString(), audience } }, { status: 201 });
+  const uploadedBy = readAdminSessionFromRequest(request)?.email ?? "Admin Console";
+  const uploadedAt = new Date().toISOString();
+  const url = await writeMediaAsset(fileName, Buffer.from(await file.arrayBuffer()), file.type, file.name, audience, uploadedBy);
+  return NextResponse.json({ asset: { fileName, displayName: file.name, url, kind: mediaType.kind, size: file.size, modifiedAt: uploadedAt, uploadedAt, uploadedBy, audience } }, { status: 201 });
 }
 
 export async function PATCH(request: Request) {

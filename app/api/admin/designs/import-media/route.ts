@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { isAdminMutationAuthorized } from "@/lib/admin-auth";
+import { isAdminMutationAuthorized, readAdminSessionFromRequest } from "@/lib/admin-auth";
 import { deleteMediaAsset, writeMediaAsset } from "@/lib/media-storage";
 import { prisma } from "@/lib/prisma";
 
@@ -26,6 +26,7 @@ export async function POST(request: Request) {
 
   const downloadedFiles: string[] = [];
   const localUrlByRemote = new Map<string, string>();
+  const uploadedBy = readAdminSessionFromRequest(request)?.email ?? "Admin Console";
 
   try {
     for (const design of designs) {
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
       if (!buffer.length || buffer.length > MAX_IMAGE_SIZE) throw new Error("IMAGE_TOO_LARGE");
 
       const fileName = `${Date.now()}-${randomUUID().slice(0, 8)}-katalog-${design.code.toLowerCase()}${extension}`;
-      const localUrl = await writeMediaAsset(fileName, buffer, contentType, `Katalog ${design.code}`);
+      const localUrl = await writeMediaAsset(fileName, buffer, contentType, `Katalog ${design.code}`, "ALL", uploadedBy);
       downloadedFiles.push(fileName);
       localUrlByRemote.set(design.mainImageUrl, localUrl);
     }

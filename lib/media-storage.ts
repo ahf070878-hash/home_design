@@ -9,7 +9,7 @@ const GCS_PREFIX = "media/";
 /** Visibility tiers used by both the admin upload form and customer catalog. */
 export const MEDIA_AUDIENCES = ["ALL", "GUEST", "AUTHENTICATED", "PAID", "HIDDEN"] as const;
 export type MediaAudience = typeof MEDIA_AUDIENCES[number];
-type MediaMetadata = Record<string, { displayName: string; audience?: MediaAudience }>;
+type MediaMetadata = Record<string, { displayName: string; audience?: MediaAudience; uploadedBy?: string; uploadedAt?: string }>;
 
 export type MediaAsset = {
   fileName: string;
@@ -18,6 +18,8 @@ export type MediaAsset = {
   kind: "image" | "video";
   size: number;
   modifiedAt: string;
+  uploadedAt: string;
+  uploadedBy: string;
   audience: MediaAudience;
 };
 
@@ -64,6 +66,7 @@ export async function listMediaAssets(): Promise<MediaAsset[]> {
       const [metadata] = await file.getMetadata();
       const fileName = basename(file.name);
       const storedDisplayName = metadata.metadata?.displayName;
+      const uploadedAt = metadata.timeCreated || metadata.updated || new Date(0).toISOString();
       return {
         fileName,
         displayName: typeof storedDisplayName === "string" && storedDisplayName ? storedDisplayName : fileName,
@@ -71,6 +74,8 @@ export async function listMediaAssets(): Promise<MediaAsset[]> {
         kind: mediaKind(fileName),
         size: Number(metadata.size ?? 0),
         modifiedAt: metadata.updated || new Date(0).toISOString(),
+        uploadedAt,
+        uploadedBy: typeof metadata.metadata?.uploadedBy === "string" && metadata.metadata.uploadedBy ? metadata.metadata.uploadedBy : "Sistem / migrasi",
         audience: typeof metadata.metadata?.audience === "string" && MEDIA_AUDIENCES.includes(metadata.metadata.audience as MediaAudience) ? metadata.metadata.audience as MediaAudience : "ALL",
       } satisfies MediaAsset;
     }));
@@ -89,19 +94,21 @@ export async function listMediaAssets(): Promise<MediaAsset[]> {
       kind: mediaKind(fileName),
       size: details.size,
       modifiedAt: details.mtime.toISOString(),
+      uploadedAt: metadata[fileName]?.uploadedAt ?? details.birthtime.toISOString(),
+      uploadedBy: metadata[fileName]?.uploadedBy ?? "Sistem / migrasi",
       audience: metadata[fileName]?.audience && MEDIA_AUDIENCES.includes(metadata[fileName].audience) ? metadata[fileName].audience! : "ALL",
     } satisfies MediaAsset;
   }));
   return assets.sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
 }
 
-export async function writeMediaAsset(fileName: string, content: Buffer, contentType: string, displayName: string, audience: MediaAudience = "ALL") {
+export async function writeMediaAsset(fileName: string, content: Buffer, contentType: string, displayName: string, audience: MediaAudience = "ALL", uploadedBy = "Sistem / migrasi") {
   if (!isSafeMediaFileName(fileName)) throw new Error("INVALID_FILE_NAME");
   const bucket = storageBucket();
   if (bucket) {
     await bucket.file(`${GCS_PREFIX}${fileName}`).save(content, {
       resumable: false,
-      metadata: { contentType, cacheControl: "public, max-age=3600", metadata: { displayName, audience } },
+      metadata: { contentType, cacheControl: "public, max-age=3600", metadata: { displayName, audience, uploadedBy } },
       preconditionOpts: { ifGenerationMatch: 0 },
     });
     return mediaUrl(fileName);
@@ -110,7 +117,7 @@ export async function writeMediaAsset(fileName: string, content: Buffer, content
   await mkdir(LOCAL_DIRECTORY, { recursive: true });
   await writeFile(join(LOCAL_DIRECTORY, fileName), content, { flag: "wx" });
   const metadata = await readLocalMetadata();
-  metadata[fileName] = { displayName, audience };
+  metadata[fileName] = { displayName, audience, uploadedBy, uploadedAt: new Date().toISOString() };
   await writeLocalMetadata(metadata);
   return mediaUrl(fileName);
 }
@@ -121,7 +128,8 @@ export async function updateMediaDisplayName(fileName: string, displayName: stri
     const file = bucket.file(`${GCS_PREFIX}${fileName}`);
     const [exists] = await file.exists();
     if (!exists) throw new Error("NOT_FOUND");
-    await file.setMetadata({ metadata: { displayName } });
+    const [current] = await file.getMetadata();
+    await file.setMetadata({ metadata: { ...current.metadata, displayName } });
     return;
   }
   await stat(join(LOCAL_DIRECTORY, fileName));
@@ -136,12 +144,13 @@ export async function updateMediaAudience(fileName: string, audience: MediaAudie
     const file = bucket.file(`${GCS_PREFIX}${fileName}`);
     const [exists] = await file.exists();
     if (!exists) throw new Error("NOT_FOUND");
-    await file.setMetadata({ metadata: { audience } });
+    const [current] = await file.getMetadata();
+    await file.setMetadata({ metadata: { ...current.metadata, audience } });
     return;
   }
   await stat(join(LOCAL_DIRECTORY, fileName));
   const metadata = await readLocalMetadata();
-  metadata[fileName] = { displayName: metadata[fileName]?.displayName ?? fileName, audience };
+  metadata[fileName] = { ...metadata[fileName], displayName: metadata[fileName]?.displayName ?? fileName, audience };
   await writeLocalMetadata(metadata);
 }
 

@@ -12,7 +12,7 @@ const designSelect = {
   id: true, code: true, name: true, type: true, style: true,
   minLandWidthM: true, minLandLengthM: true, floors: true, bedrooms: true, bathrooms: true,
   blueprintPrice: true, baseRab: true, mainImageUrl: true, mediaPackageName: true,
-  mediaPackageCaption: true, galleryImageUrls: true, isActive: true,
+  mediaPackageCaption: true, galleryImageUrls: true, isActive: true, createdAt: true, updatedAt: true,
 } satisfies Prisma.DesignSelect;
 
 type DesignResult = Prisma.DesignGetPayload<{ select: typeof designSelect }>;

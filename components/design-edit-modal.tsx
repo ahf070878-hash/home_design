@@ -22,6 +22,8 @@ export type EditableDesign = {
   mediaPackageCaption: string | null;
   galleryImageUrls: string[];
   isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 };
 
 type Props = { design: EditableDesign; token: string; onClose: () => void; onSaved: (design: EditableDesign) => void };
