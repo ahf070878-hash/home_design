@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { BadgeDollarSign, House, Image, LayoutDashboard, LibraryBig, LockKeyhole, LogOut, Settings, Users } from "lucide-react";
+import { BadgeDollarSign, ChevronDown, House, Image, KeyRound, LayoutDashboard, LibraryBig, LockKeyhole, LogOut, Palette, Settings, Type, Users } from "lucide-react";
 import styles from "./admin-console.module.css";
 import { ADMIN_SESSION_COOKIE, readAdminSessionToken, type AdminRole } from "@/lib/admin-auth";
 
@@ -9,7 +9,7 @@ type AdminSection = "dashboard" | "settings" | "media" | "products" | "finance" 
 
 const sectionLabels: Record<AdminSection, string> = {
   dashboard: "Ringkasan operasional",
-  settings: "Konfigurasi sistem",
+  settings: "Setting",
   media: "Pengelolaan aset",
   products: "Produk dan desain",
   finance: "Keuangan dan pembayaran",
@@ -29,7 +29,15 @@ export async function AdminConsole({ children, activeSection = "settings" }: { c
       <nav className={styles.navigation} aria-label="Navigasi admin">
         <p>Workspace</p>
         <Link className={activeSection === "dashboard" ? styles.activeItem : undefined} href="/admin" aria-current={activeSection === "dashboard" ? "page" : undefined}><LayoutDashboard size={18}/>Ringkasan</Link>
-        {canEditContent && <Link className={activeSection === "settings" ? styles.activeItem : undefined} href="/pengaturan" aria-current={activeSection === "settings" ? "page" : undefined}><Image size={18}/>Tampilan situs</Link>}
+        {canEditContent && <details className={styles.navGroup} open={activeSection === "settings"}>
+          <summary className={activeSection === "settings" ? styles.activeItem : undefined}><Settings size={18}/><span>Setting</span><ChevronDown className={styles.navChevron} size={16}/></summary>
+          <div className={styles.subNavigation} aria-label="Submenu setting">
+            <Link href="/pengaturan#konektor"><KeyRound size={15}/>Verifikasi &amp; konektor</Link>
+            <Link href="/pengaturan#konten"><Type size={15}/>Konten &amp; teks</Link>
+            <Link href="/pengaturan#hero"><Image size={15}/>Media hero</Link>
+            <Link href="/pengaturan#tipografi"><Palette size={15}/>Tipografi &amp; warna</Link>
+          </div>
+        </details>}
         {canEditContent && <Link className={activeSection === "media" ? styles.activeItem : undefined} href="/media" aria-current={activeSection === "media" ? "page" : undefined}><LibraryBig size={18}/>Pustaka aset</Link>}
         {canEditContent && <Link className={activeSection === "products" ? styles.activeItem : undefined} href="/products" aria-current={activeSection === "products" ? "page" : undefined}><House size={18}/>Produk &amp; desain</Link>}
         {canViewFinance && <Link className={activeSection === "finance" ? styles.activeItem : undefined} href="/finance" aria-current={activeSection === "finance" ? "page" : undefined}><BadgeDollarSign size={18}/>Keuangan</Link>}
