@@ -22,13 +22,14 @@ function AccountModal({ open, onClose }: { open:boolean; onClose:()=>void }) {
       <Image className="account-logo" src="/assets/wujud-horizontal-transparent.png" alt="Wujud Rumah" width={720} height={185} unoptimized/>
       <h2 className="sr-only" id="account-title">Akun Wujud Rumah</h2>
       <div className="account-tabs" role="tablist" aria-label="Akun pelanggan"><button type="button" role="tab" aria-selected={tab==="signin"} onClick={()=>setTab("signin")}>Masuk</button><button type="button" role="tab" aria-selected={tab==="signup"} onClick={()=>setTab("signup")}>Daftar</button></div>
+      <p className="account-intro">Masukkan email aktif Anda. Kode OTP untuk masuk akan dikirim ke alamat ini, dan file pembelian juga tersedia dari email yang sama.</p>
       <form className="account-form" onSubmit={submit}>
         {tab==="signup"&&<div className="field"><label htmlFor="account-name">Nama lengkap</label><input id="account-name" required autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Nama Anda"/></div>}
-        <div className="field"><label htmlFor="account-email">Email</label><input id="account-email" required type="email" inputMode="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="nama@email.com"/></div>
+        <div className="field"><label htmlFor="account-email">Email untuk OTP dan file pembelian</label><input id="account-email" required type="email" inputMode="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="nama@email.com"/></div>
         {tab==="signup"&&<label className="account-check"><input type="checkbox" defaultChecked/> Kirim inspirasi desain dan penawaran Wujud Rumah.</label>}
-        <button className="btn btn-primary account-submit" type="submit">{tab==="signin"?"Lanjutkan":"Buat akun"}</button>
+        <button className="btn btn-primary account-submit" type="submit">{tab==="signin"?"Lanjutkan dengan email":"Buat akun dengan email"}</button>
       </form>
-      <small>File pembelian dikirim ke email ini dan tetap tersedia untuk diunduh.</small>
+      <small>OTP berlaku untuk verifikasi akun. File pembelian dikirim ke email ini dan tetap tersedia untuk diunduh.</small>
     </section>
   </div>, document.body);
 }

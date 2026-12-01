@@ -48,6 +48,18 @@ enum AdminRole {
   EDITOR
 }
 
+model EmailOtpChallenge {
+  email        String   @id
+  codeHash     String   @map("code_hash")
+  expiresAt    DateTime @map("expires_at")
+  attempts     Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([expiresAt])
+  @@map("email_otp_challenges")
+}
+
 model AdminUser {
   id           String    @id @default(uuid()) @db.Uuid
   email        String    @unique
@@ -66,7 +78,8 @@ model AdminUser {
 model User {
   id                 String             @id @default(uuid()) @db.Uuid
   fullName           String             @map("full_name")
-  phone              String             @unique
+  email              String?            @unique
+  phone              String?            @unique
   buildLocation      String             @map("build_location")
   otpStatus          OtpStatus          @default(PENDING) @map("otp_status")
   otpVerifiedAt      DateTime?          @map("otp_verified_at")

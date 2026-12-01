@@ -5,7 +5,7 @@ import { BadgeDollarSign, House, Image, LayoutDashboard, LibraryBig, LockKeyhole
 import styles from "./admin-console.module.css";
 import { ADMIN_SESSION_COOKIE, readAdminSessionToken, type AdminRole } from "@/lib/admin-auth";
 
-type AdminSection = "dashboard" | "settings" | "media" | "products" | "finance" | "users";
+type AdminSection = "dashboard" | "settings" | "media" | "products" | "finance" | "customers" | "users";
 
 const sectionLabels: Record<AdminSection, string> = {
   dashboard: "Ringkasan operasional",
@@ -13,7 +13,8 @@ const sectionLabels: Record<AdminSection, string> = {
   media: "Pengelolaan aset",
   products: "Produk dan desain",
   finance: "Keuangan dan pembayaran",
-  users: "Pengguna dan verifikasi",
+  customers: "Data customer",
+  users: "Data user internal",
 };
 
 export async function AdminConsole({ children, activeSection = "settings" }: { children: ReactNode; activeSection?: AdminSection }) {
@@ -32,7 +33,8 @@ export async function AdminConsole({ children, activeSection = "settings" }: { c
         {canEditContent && <Link className={activeSection === "media" ? styles.activeItem : undefined} href="/media" aria-current={activeSection === "media" ? "page" : undefined}><LibraryBig size={18}/>Pustaka aset</Link>}
         {canEditContent && <Link className={activeSection === "products" ? styles.activeItem : undefined} href="/products" aria-current={activeSection === "products" ? "page" : undefined}><House size={18}/>Produk &amp; desain</Link>}
         {canViewFinance && <Link className={activeSection === "finance" ? styles.activeItem : undefined} href="/finance" aria-current={activeSection === "finance" ? "page" : undefined}><BadgeDollarSign size={18}/>Keuangan</Link>}
-        {isAdmin && <Link className={activeSection === "users" ? styles.activeItem : undefined} href="/users" aria-current={activeSection === "users" ? "page" : undefined}><Users size={18}/>Pengguna</Link>}
+        {isAdmin && <Link className={activeSection === "customers" ? styles.activeItem : undefined} href="/customers" aria-current={activeSection === "customers" ? "page" : undefined}><Users size={18}/>Data customer</Link>}
+        {isAdmin && <Link className={activeSection === "users" ? styles.activeItem : undefined} href="/users" aria-current={activeSection === "users" ? "page" : undefined}><Users size={18}/>Data user</Link>}
       </nav>
       <div className={styles.security}><LockKeyhole size={17}/><div><strong>Permukaan terpisah</strong><small>Admin · port 3016</small></div></div>
     </aside>
