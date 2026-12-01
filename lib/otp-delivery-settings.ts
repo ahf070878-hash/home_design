@@ -33,3 +33,7 @@ export function parseOtpDeliverySettings(value: unknown): OtpDeliverySettings {
     whatsappSenderLabel: text(source.whatsappSenderLabel, "Wujud Rumah", 80) || "Wujud Rumah",
   };
 }
+
+export function emailFromFor(settings: OtpDeliverySettings) {
+  return settings.emailFrom || process.env.EMAIL_FROM?.trim() || "";
+}

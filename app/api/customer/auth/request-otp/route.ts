@@ -1,5 +1,6 @@
 import { createHash, randomInt } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { OTP_DELIVERY_SETTING_KEY, emailFromFor, parseOtpDeliverySettings } from "@/lib/otp-delivery-settings";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const expiryMinutes = 10;
@@ -17,9 +18,10 @@ export async function POST(request: Request) {
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
+  const otpSettings = parseOtpDeliverySettings((await prisma.siteSetting.findUnique({ where: { key: OTP_DELIVERY_SETTING_KEY } }))?.value);
+  const from = emailFromFor(otpSettings);
   const secret = process.env.EMAIL_OTP_SECRET;
-  if (!apiKey || !from || !secret || secret.length < 32) {
+  if (!otpSettings.emailEnabled || !apiKey || !from || !secret || secret.length < 32) {
     return Response.json({ error: "Layanan OTP email belum dikonfigurasi. Silakan hubungi tim Wujud Rumah." }, { status: 503 });
   }
 
