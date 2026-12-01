@@ -148,6 +148,9 @@ export function MediaLibrary() {
         <div><h2>Aset tersedia</h2><p>{assets.length} file dalam penyimpanan lokal</p></div>
       </div>
       {loading ? <div className={styles.mediaEmpty}><LoaderCircle className={styles.spin} size={24}/><p>Memuat media…</p></div> : assets.length === 0 ? <div className={styles.mediaEmpty}><FileImage size={28}/><p>Belum ada file di pustaka.</p></div> : <div className={styles.mediaList}>
+        <div className={styles.mediaColumnLabels} aria-hidden="true">
+          <span>Preview</span><span>File</span><span>Diunggah</span><span>Visibilitas</span><span>Aksi</span>
+        </div>
         {assets.map((asset) => <article className={styles.mediaListItem} key={asset.url}>
           <a className={styles.mediaThumbnail} href={asset.url} target="_blank" rel="noreferrer" aria-label={`Review ${asset.displayName}`} title="Buka file untuk review">
             {asset.kind === "image" ? <img src={asset.url} alt=""/> : <video src={asset.url} muted preload="metadata"/>}
@@ -155,12 +158,14 @@ export function MediaLibrary() {
           </a>
           <div className={styles.mediaDetails}>
             <span>{asset.kind === "image" ? <FileImage size={15}/> : <Film size={15}/>} {asset.kind === "image" ? "Gambar" : "Video"} · {formatSize(asset.size)}</span>
-            {editingFileName === asset.fileName ? <><input aria-label={`Nama tampilan ${asset.fileName}`} autoFocus maxLength={120} value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => {
+            {editingFileName === asset.fileName ? <input aria-label={`Nama tampilan ${asset.fileName}`} autoFocus maxLength={120} value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => {
               if (event.key === "Enter") void saveEdit(asset);
               if (event.key === "Escape") cancelEditing();
-            }}/><select aria-label="Visibilitas customer" value={draftAudience} onChange={(event) => setDraftAudience(event.target.value as MediaAsset["audience"])}><option value="ALL">Semua customer</option><option value="GUEST">Customer tanpa login</option><option value="AUTHENTICATED">Customer sudah login</option><option value="HIDDEN">Sembunyikan dari customer</option></select></> : <><strong title={asset.displayName}>{asset.displayName}</strong><small>Diunggah {formatUploadTime(asset.uploadedAt)} oleh {asset.uploadedBy}</small><small>Visibilitas: {asset.audience === "ALL" ? "Semua customer" : asset.audience === "GUEST" ? "Tanpa login" : asset.audience === "AUTHENTICATED" ? "Sudah login" : "Tersembunyi"}</small></>}
+            }}/> : <strong title={asset.displayName}>{asset.displayName}</strong>}
             <code title={asset.url}>{asset.url}</code>
           </div>
+          <div className={styles.mediaAudit}><small>Diunggah</small><span>{formatUploadTime(asset.uploadedAt)}</span><span>{asset.uploadedBy}</span></div>
+          <div className={styles.mediaVisibility}>{editingFileName === asset.fileName ? <select aria-label="Visibilitas customer" value={draftAudience} onChange={(event) => setDraftAudience(event.target.value as MediaAsset["audience"])}><option value="ALL">Semua customer</option><option value="GUEST">Customer tanpa login</option><option value="AUTHENTICATED">Customer sudah login</option><option value="HIDDEN">Sembunyikan dari customer</option></select> : <><small>Visibilitas</small><span>{asset.audience === "ALL" ? "Semua customer" : asset.audience === "GUEST" ? "Tanpa login" : asset.audience === "AUTHENTICATED" ? "Sudah login" : "Tersembunyi"}</span></>}</div>
           <div className={styles.mediaActions}>
             <button className={styles.compactButton} type="button" onClick={() => copyUrl(asset.url)} title="Salin URL media">
               {copiedUrl === asset.url ? <Check size={15}/> : <Copy size={15}/>}<span>{copiedUrl === asset.url ? "Disalin" : "Salin URL"}</span>
