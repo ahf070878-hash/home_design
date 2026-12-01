@@ -236,7 +236,7 @@
 .packageFileList strong { margin-left:auto; color:var(--color-admin-accent); font-size:var(--text-xs); }
 .productNotice { display:flex; align-items:center; gap:var(--space-sm); margin-top:var(--space-md); padding:var(--space-md); border:1px solid var(--color-admin-rule); border-radius:var(--radius-md); background:var(--color-admin-field); color:var(--color-admin-muted); font-size:var(--text-sm); }
 .productNotice a { color:var(--color-admin-accent); font-weight:600; }
-.productTable { min-width:1100px; }
+.productTable { min-width:1210px; }
 .productTable th:last-child,.productTable td:last-child { text-align:right; }
 .productCell { min-width:230px; display:flex; align-items:center; gap:var(--space-sm); }
 .actionColumn { width:188px; }
