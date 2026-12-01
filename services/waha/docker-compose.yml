@@ -1,0 +1,19 @@
+services:
+  waha-wujudrumah:
+    build: .
+    container_name: waha-wujudrumah
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data/auth:/app/auth
+    # Only the local reverse proxy may contact the API directly.
+    ports:
+      - "127.0.0.1:3010:3010"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3010/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
