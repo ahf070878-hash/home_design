@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "project-df7a4a5c-8ee4-4b50-849"
+  },
+  "targets": {
+    "project-df7a4a5c-8ee4-4b50-849": {
+      "hosting": {
+        "customer": [
+          "project-df7a4a5c-8ee4-4b50-849"
+        ],
+        "admin": [
+          "wujudrumah-admin"
+        ]
+      }
+    }
+  }
+}

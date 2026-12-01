@@ -1,0 +1,40 @@
+{
+  "hosting": [
+    {
+      "target": "customer",
+      "public": "public",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "run": {
+            "serviceId": "hunibangun-customer",
+            "region": "asia-southeast2"
+          }
+        }
+      ]
+    },
+    {
+      "target": "admin",
+      "public": "public",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "run": {
+            "serviceId": "hunibangun-admin",
+            "region": "asia-southeast2"
+          }
+        }
+      ]
+    }
+  ]
+}
