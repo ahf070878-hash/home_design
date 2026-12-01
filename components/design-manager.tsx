@@ -231,41 +231,65 @@ export function DesignManager() {
 
     {loading ? <div className={styles.mediaEmpty}><LoaderCircle className={styles.spin} size={24}/><p>Memuat desain…</p></div> : <>
       {media.length === 0 && <div className={styles.productNotice}><FileImage size={20}/><span>Upload produk dan desain dilakukan melalui paket di atas. Pustaka Aset hanya untuk review dan pengelolaan file.</span></div>}
-      <div className={styles.productList}>
+      <div className={styles.tableWrap}>
+        <table className={`${styles.dataTable} ${styles.productTable}`}>
+          <thead>
+            <tr>
+              <th scope="col">Produk</th>
+              <th scope="col">Paket &amp; gambar</th>
+              <th scope="col">Tanggal diunggah</th>
+              <th scope="col">Gambar utama</th>
+              <th scope="col">Status</th>
+              <th scope="col" className={styles.actionColumn}>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
       {designs.map((design) => {
         const selectedUrl = selected[design.id] ?? design.mainImageUrl;
         const changed = selectedUrl !== design.mainImageUrl;
         const packageAsset = mediaByUrl.get(design.galleryImageUrls[0] ?? design.mainImageUrl);
-        return <article className={styles.productRow} key={design.id}>
-          <div className={styles.productThumbnail}><img src={selectedUrl} alt={`Eksterior ${design.name}`}/></div>
-          <div className={styles.productIdentity}>
-            <span>{design.code} · Type {design.type}</span>
-            <strong>{design.name}</strong>
-            <small>{design.style} · {design.isActive ? "Aktif di katalog" : "Tidak aktif"}</small>
-            <small>{design.mediaPackageName ? `${design.mediaPackageName} · ${design.galleryImageUrls.length} gambar` : "Belum ada paket arsitektur"}</small>
-            <small>{packageAsset ? `Paket diunggah ${formatAuditTime(packageAsset.uploadedAt)} oleh ${packageAsset.uploadedBy}` : `Produk dibuat ${formatAuditTime(design.createdAt)} oleh Sistem / migrasi`}</small>
-          </div>
-          <label className={styles.productMediaField}>
-            <span>Gambar dari Pustaka Aset</span>
-            <select disabled={media.length === 0} value={mediaByUrl.has(selectedUrl) ? selectedUrl : ""} onChange={(event) => setSelected((current) => ({ ...current, [design.id]: event.target.value }))}>
-              <option value="" disabled>Pilih gambar…</option>
-              {media.map((asset) => <option value={asset.url} key={asset.url}>{asset.displayName}</option>)}
-            </select>
-          </label>
-          <div className={styles.productActions}>
-            <button className={changed ? styles.compactPrimaryButton : styles.compactButton} type="button" disabled={!changed || savingId === design.id || actionId === design.id} onClick={() => saveImage(design)}>
-              {savingId === design.id ? <LoaderCircle className={styles.spin} size={15}/> : changed ? <Save size={15}/> : <Check size={15}/>}
-              <span>{savingId === design.id ? "Menyimpan" : changed ? "Simpan gambar" : "Gambar tersimpan"}</span>
-            </button>
-            <button className={styles.compactButton} type="button" disabled={actionId === design.id} onClick={() => setEditingDesign(design)}><Pencil size={15}/><span>Edit</span></button>
-            <button className={styles.compactButton} type="button" onClick={() => setPreviewDesign(design)}><Eye size={15}/><span>Lihat</span></button>
-            <button className={design.isActive ? styles.compactButton : styles.compactPrimaryButton} type="button" disabled={actionId === design.id} onClick={() => togglePublish(design)}>
-              {actionId === design.id ? <LoaderCircle className={styles.spin} size={15}/> : design.isActive ? <EyeOff size={15}/> : <Eye size={15}/>}<span>{design.isActive ? "Tarik publikasi" : "Publikasikan"}</span>
-            </button>
-            <button className={styles.compactDangerButton} type="button" disabled={actionId === design.id} onClick={() => deleteDesign(design)}><Trash2 size={15}/><span>Hapus</span></button>
-          </div>
-        </article>;
+        const uploadedAt = packageAsset?.uploadedAt ?? design.createdAt;
+        const uploadedBy = packageAsset?.uploadedBy ?? "Sistem / migrasi";
+        return <tr key={design.id}>
+          <td>
+            <div className={styles.productCell}>
+              <div className={styles.productThumbnail}><img src={selectedUrl} alt={`Eksterior ${design.name}`}/></div>
+              <div className={styles.productIdentity}>
+                <span>{design.code} · Type {design.type}</span>
+                <strong>{design.name}</strong>
+                <small>{design.style}</small>
+              </div>
+            </div>
+          </td>
+          <td><strong>{design.mediaPackageName ?? "Belum ada paket"}</strong><small>{design.galleryImageUrls.length} gambar</small></td>
+          <td><time dateTime={uploadedAt}>{formatAuditTime(uploadedAt)}</time><small>oleh {uploadedBy}</small></td>
+          <td>
+            <label className={styles.productMediaField}>
+              <span className={styles.visuallyHidden}>Gambar utama {design.name}</span>
+              <select aria-label={`Gambar utama ${design.name}`} disabled={media.length === 0} value={mediaByUrl.has(selectedUrl) ? selectedUrl : ""} onChange={(event) => setSelected((current) => ({ ...current, [design.id]: event.target.value }))}>
+                <option value="" disabled>Pilih gambar…</option>
+                {media.map((asset) => <option value={asset.url} key={asset.url}>{asset.displayName}</option>)}
+              </select>
+            </label>
+          </td>
+          <td><span className={`${styles.dataBadge} ${design.isActive ? styles.badgeSuccess : styles.badgeNeutral}`}>{design.isActive ? "Aktif" : "Draft"}</span></td>
+          <td>
+            <div className={styles.productActions} aria-label={`Aksi ${design.name}`}>
+              <button className={changed ? styles.iconPrimaryButton : styles.iconButton} type="button" title={savingId === design.id ? "Menyimpan gambar" : changed ? "Simpan gambar" : "Gambar tersimpan"} aria-label={savingId === design.id ? "Menyimpan gambar" : changed ? "Simpan gambar" : "Gambar tersimpan"} disabled={!changed || savingId === design.id || actionId === design.id} onClick={() => saveImage(design)}>
+                {savingId === design.id ? <LoaderCircle className={styles.spin} size={16}/> : changed ? <Save size={16}/> : <Check size={16}/>}
+              </button>
+              <button className={styles.iconButton} type="button" title="Edit desain" aria-label={`Edit ${design.name}`} disabled={actionId === design.id} onClick={() => setEditingDesign(design)}><Pencil size={16}/></button>
+              <button className={styles.iconButton} type="button" title="Lihat seperti customer" aria-label={`Lihat ${design.name} seperti customer`} onClick={() => setPreviewDesign(design)}><Eye size={16}/></button>
+              <button className={design.isActive ? styles.iconButton : styles.iconPrimaryButton} type="button" title={design.isActive ? "Tarik publikasi" : "Publikasikan"} aria-label={`${design.isActive ? "Tarik publikasi" : "Publikasikan"} ${design.name}`} disabled={actionId === design.id} onClick={() => togglePublish(design)}>
+                {actionId === design.id ? <LoaderCircle className={styles.spin} size={16}/> : design.isActive ? <EyeOff size={16}/> : <Eye size={16}/>}
+              </button>
+              <button className={styles.iconDangerButton} type="button" title="Hapus desain" aria-label={`Hapus ${design.name}`} disabled={actionId === design.id} onClick={() => deleteDesign(design)}><Trash2 size={16}/></button>
+            </div>
+          </td>
+        </tr>;
       })}
+          </tbody>
+        </table>
       </div>
     </>}
   </section>;
