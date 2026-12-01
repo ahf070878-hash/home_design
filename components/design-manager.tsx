@@ -65,6 +65,9 @@ export function DesignManager() {
 
   const mediaByUrl = useMemo(() => new Map(media.map((asset) => [asset.url, asset])), [media]);
   const externalImageCount = designs.filter((design) => design.mainImageUrl.startsWith("http")).length;
+  const publishedCount = designs.filter((design) => design.isActive).length;
+  const unpublishedCount = designs.length - publishedCount;
+  const galleryImageCount = designs.reduce((total, design) => total + design.galleryImageUrls.length, 0);
 
   async function importCustomerImages() {
     setImporting(true);
@@ -190,6 +193,13 @@ export function DesignManager() {
       </button>}
       <button className={styles.primaryButton} type="button" onClick={() => setModalOpen(true)}><FileImage size={17}/>Tambah desain rumah</button>
     </div>
+
+    {!loading && <section className={styles.productSummary} aria-label="Ringkasan produk dan desain">
+      <div><FileImage size={18}/><span>Total produk</span><strong>{designs.length}</strong></div>
+      <div><Eye size={18}/><span>Dipublikasikan</span><strong>{publishedCount}</strong></div>
+      <div><EyeOff size={18}/><span>Belum dipublikasikan</span><strong>{unpublishedCount}</strong></div>
+      <div><FileImage size={18}/><span>Total gambar paket</span><strong>{galleryImageCount}</strong></div>
+    </section>}
 
     {modalOpen && <HomeDesignModal designs={designs} token={token} onClose={() => setModalOpen(false)} onUploaded={loadData} onMessage={setMessage}
       onRenamed={(id, name) => setDesigns((current) => current.map((design) => design.id === id ? { ...design, name } : design))}/>}
