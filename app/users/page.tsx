@@ -5,8 +5,15 @@ import { AdminConsole, adminStyles } from "@/components/admin-console";
 import { AdminKpi, AdminStatus, EmptyTableRow } from "@/components/admin-data";
 import { formatAdminDate } from "@/lib/admin-format";
 import { prisma } from "@/lib/prisma";
+import { AdminUserManager } from "@/components/admin-user-manager";
 
-const roleLabels: Record<AdminRole, string> = { ADMIN: "Administrator", EDITOR: "Editor", FINANCE: "Keuangan" };
+const roleLabels: Record<AdminRole, string> = {
+  ADMIN: "Administrator",
+  EDITOR: "Konten & katalog",
+  OPERATIONS: "Operasional",
+  CUSTOMER_SERVICE: "Layanan customer",
+  FINANCE: "Keuangan",
+};
 
 export default async function UsersPage({ searchParams }: PageProps<"/users">) {
   await connection();
@@ -30,6 +37,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
       <AdminKpi icon={<ShieldCheck size={18}/>} label="Aktif" value={active} note="Dapat masuk ke console"/>
       <AdminKpi icon={<LockKeyhole size={18}/>} label="Administrator" value={admins} note="Memiliki akses penuh"/>
     </section>
+    <AdminUserManager />
     <section className={adminStyles.dataPanel}>
       <div className={adminStyles.panelHeading}><div><h2>Daftar user internal</h2><p>Akun ini digunakan untuk mengelola konten, keuangan, dan operasional.</p></div></div>
       <form className={adminStyles.filterBar} method="get"><label><span>Cari</span><input name="q" defaultValue={query} placeholder="Nama atau email"/></label><button className={adminStyles.primaryButton} type="submit">Terapkan filter</button>{query && <a className={adminStyles.secondaryButton} href="/users">Reset</a>}</form>

@@ -7,7 +7,7 @@ export const ADMIN_SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
 export type AdminSession = {
   sub: string;
   email: string;
-  role: "ADMIN" | "FINANCE" | "EDITOR";
+  role: "ADMIN" | "FINANCE" | "EDITOR" | "OPERATIONS" | "CUSTOMER_SERVICE";
   exp: number;
 };
 
@@ -20,6 +20,8 @@ export function canAccessAdminPath(role: AdminRole, path: string) {
   else if (path.startsWith("/api/admin/media")) path = "/media";
   else if (path.startsWith("/api/admin/settings")) path = "/pengaturan";
   if (role === "EDITOR") return path === "/admin" || path.startsWith("/products") || path.startsWith("/media") || path.startsWith("/pengaturan");
+  if (role === "OPERATIONS") return path === "/admin" || path.startsWith("/products") || path.startsWith("/media") || path.startsWith("/customers");
+  if (role === "CUSTOMER_SERVICE") return path === "/admin" || path.startsWith("/customers");
   if (role === "FINANCE") return path === "/admin" || path.startsWith("/finance");
   return false;
 }
@@ -65,7 +67,7 @@ export function readAdminSessionToken(token: string | undefined): AdminSession |
   try {
     const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Partial<AdminSession>;
     if (typeof session.sub !== "string" || typeof session.email !== "string" || typeof session.exp !== "number") return null;
-    if (!new Set(["ADMIN", "FINANCE", "EDITOR"]).has(session.role ?? "")) return null;
+    if (!new Set(["ADMIN", "FINANCE", "EDITOR", "OPERATIONS", "CUSTOMER_SERVICE"]).has(session.role ?? "")) return null;
     if (session.exp <= Math.floor(Date.now() / 1000)) return null;
     return session as AdminSession;
   } catch {

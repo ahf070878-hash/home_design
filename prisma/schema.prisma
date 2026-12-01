@@ -46,6 +46,8 @@ enum AdminRole {
   ADMIN
   FINANCE
   EDITOR
+  OPERATIONS
+  CUSTOMER_SERVICE
 }
 
 model EmailOtpChallenge {
