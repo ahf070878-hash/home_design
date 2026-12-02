@@ -35,6 +35,13 @@
 
 Run `npm run prisma:validate`, `npm run prisma:generate`, `npm run typecheck`, and `npm run build`. When PostgreSQL is available, also run `npm run db:push` and `npm run db:seed`.
 
+## Deployment default
+
+- After every completed code update, deploy the affected application service directly to Google Cloud Run in project `project-df7a4a5c-8ee4-4b50-849`, region `asia-southeast2`.
+- Deploy customer-facing changes to `hunibangun-customer` and admin-facing changes to `hunibangun-admin`; deploy both when shared code affects both applications.
+- Do not treat a GitHub push as a deployment. Wait for the Cloud Run revision to become ready, then verify the affected public domain and route return a successful response before reporting completion.
+- If deployment cannot run because credentials, tooling, or Google Cloud are unavailable, report the exact blocker and do not describe the update as fully complete.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

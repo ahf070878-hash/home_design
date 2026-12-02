@@ -227,7 +227,7 @@ export function DesignManager() {
 
     {loading ? <div className={styles.mediaEmpty}><LoaderCircle className={styles.spin} size={24}/><p>Memuat desain…</p></div> : <>
       {media.length === 0 && <div className={styles.productNotice}><FileImage size={20}/><span>Upload produk dan desain dilakukan melalui paket di atas. Pustaka Aset hanya untuk review dan pengelolaan file.</span></div>}
-      <div className={styles.tableWrap}>
+      <div className={`${styles.tableWrap} ${styles.productTableWrap}`}>
         <table className={`${styles.dataTable} ${styles.productTable}`}>
           <thead>
             <tr>
